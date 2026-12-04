@@ -47,6 +47,7 @@
     <Compile Include="DataAccess\__init__.py" />
     <Compile Include="main.py" />
     <Compile Include="Test\conftest.py" />
+    <Compile Include="Test\controller\test_borrowing_controller.py" />
     <Compile Include="Test\main_test.py" />
     <Compile Include="Test\example_test.py" />
     <Compile Include="Test\controller\test_member_controller.py" />
@@ -68,6 +69,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="dev.env" />
+    <Content Include="README.md" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in

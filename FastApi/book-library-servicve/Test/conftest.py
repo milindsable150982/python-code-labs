@@ -41,7 +41,7 @@ def override_verify_token():
 app.dependency_overrides[get_db] = override_get_db
 app.dependency_overrides[verify_token] = override_verify_token
 
-@pytest.fixture
+@pytest.fixture(scope="function")
 def db():
     """
     Provide a test database session with transaction rollback for isolation.
@@ -69,7 +69,7 @@ def sample_author(db):
     """Create a sample author for testing."""
     author = Author(first_name="J.K.", last_name="Rowling", birth_year=1965)
     db.add(author)
-    db.commit()
+    db.flush()
     db.refresh(author)
     return author
 
@@ -77,22 +77,23 @@ def sample_author(db):
 @pytest.fixture
 def sample_member(db):
     """Create a sample member for testing."""
-    member = Member(first_name="John", last_name="Doe", email="john.doe@example.com")
+    member = Member(first_name="John", last_name="Doe", email="john.doe@example.com", join_date=date(2024, 2, 5))
     db.add(member)
-    db.commit()
+    db.flush()
     db.refresh(member)
     return member
 
 
 @pytest.fixture
-def sample_borrow(db, sample_member, sample_book):
+def simple_borrow(db, sample_member, sample_book):
     """Create a sample borrow record for testing."""
     # This fixture would create a sample borrow record
-    borrow = Borrowing(member_id=sample_member.member_id, book_id=sample_book.book_id)
-    db.add(borrow)
-    db.commit()
-    db.refresh(borrow)
-    return borrow
+    borrowing  = Borrowing(member_id=sample_member.member_id, book_id=sample_book.book_id, borrow_date=date(2023, 1, 1), return_date=date(2023, 1, 20))
+    db.add(borrowing)
+    db.flush()
+    db.refresh(borrowing)
+    return borrowing
+
 
 @pytest.fixture
 def sample_book(db, sample_author):
@@ -105,7 +106,7 @@ def sample_book(db, sample_author):
         available_copies=5,
     )
     db.add(book)
-    db.commit()
+    db.flush()
     db.refresh(book)
     return book
 
@@ -136,7 +137,7 @@ def multiple_books(db, sample_author):
         ),
     ]
     db.add_all(books)
-    db.commit()
+    db.flush()
     for book in books:
         db.refresh(book)
     return books
@@ -150,7 +151,7 @@ def multiple_members(db):
         Member(first_name="Bob", last_name="Johnson", email="bob.johnson@example.com", join_date=date(2023, 1, 8)),
     ]
     db.add_all(members)
-    db.commit()
+    db.flush()
     for member in members:
         db.refresh(member)
     return members
@@ -165,7 +166,23 @@ def multiple_authors(db):
         Author(first_name="Bob", last_name="Johnson", birth_year=1990),
     ]
     db.add_all(authors)
-    db.commit()
+    db.flush()
     for author in authors:
         db.refresh(author)
     return authors
+
+
+@pytest.fixture
+def multiple_borrow(db, multiple_members, sample_book):
+    """Create a sample borrow record for testing."""
+    # This fixture would create a sample borrow record
+    borrowings  = [
+       Borrowing(member_id=multiple_members[0].member_id, book_id=sample_book.book_id, borrow_date=date(2023, 1, 1), return_date=date(2023, 1, 20)),
+       Borrowing(member_id=multiple_members[0].member_id, book_id=sample_book.book_id,borrow_date=date(2024, 1, 1), return_date=date(2024, 1, 20)),
+       Borrowing(member_id=multiple_members[0].member_id, book_id=sample_book.book_id, borrow_date=date(2025, 1, 1), return_date=date(2025, 1, 20)),
+      ]
+    db.add_all(borrowings)
+    db.flush()
+    for borrow in borrowings:
+        db.refresh(borrow)
+    return borrowings
